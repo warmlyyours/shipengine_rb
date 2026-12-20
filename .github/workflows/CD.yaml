@@ -11,6 +11,8 @@ permissions:
 
 jobs:
   publish-shipengine-gem:
+    env:
+      BUNDLE_WITHOUT: development
     runs-on: ubuntu-latest
     steps:
       - name: Release Please
