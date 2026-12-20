@@ -13,19 +13,31 @@ module ShipEngineRb
     #
     # @see https://shipengine.github.io/shipengine-openapi/
     class Carriers
+      include ShipEngineRb::Pagination
+
       def initialize(internal_client)
         @internal_client = internal_client
       end
 
-      # Lists all carriers connected to the account.
+      # Lists a page of carriers connected to the account.
+      #
+      # @param params [Hash] page, page_size and include_extended_details
       #
       # @param config [Hash] Optional request configuration (e.g. idempotency_key).
       # @return [Hash] Response with carriers array and pagination info.
       # @example
       #   result = client.carriers.list
       # @see https://shipengine.github.io/shipengine-openapi/
-      def list(config: {})
-        @internal_client.get('/v1/carriers', {}, config)
+      def list(params = {}, config: {})
+        list_page('/v1/carriers', params, config)
+      end
+
+      def list_all(params = {}, config: {})
+        paginate_all(:list, :carriers, params, config:)
+      end
+
+      def list_each(params = {}, config: {}, &)
+        paginate_each(:list, :carriers, params, config:, &)
       end
 
       # Retrieves a single carrier by ID.

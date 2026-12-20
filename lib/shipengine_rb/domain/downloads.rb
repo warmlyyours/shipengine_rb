@@ -13,9 +13,9 @@ module ShipEngineRb
       #
       # @param subpath [String] the download path, typically from label_download href or document URL
       # @param config [Hash] optional request configuration (e.g., idempotency_key)
-      # @return [Hash] response body containing the file data or download metadata
+      # @return [String] raw PDF, PNG or ZPL file bytes
       # @example
-      #   file = client.downloads.download("labels/123/4")
+      #   file = client.downloads.download("10/abc/label-123.pdf")
       def download(subpath, config: {})
         @internal_client.get("/v1/downloads/#{subpath}", {}, config)
       end

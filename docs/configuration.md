@@ -25,8 +25,10 @@ client = ShipEngineRb::Client.new(
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | api_key | String | Yes | Your ShipEngine API key for authentication |
-| retries | Integer | No | Number of retries for rate-limited (429) requests |
-| timeout | Integer | No | Request timeout in milliseconds |
+| retries | Integer | No | Retries for HTTP 429 or read failures |
+| timeout | Integer | No | Read and write timeouts in milliseconds |
+| open_timeout | Integer | No | Connection timeout in milliseconds, default 10,000 |
+| rates_timeout | Integer | No | Read and write timeouts in milliseconds for rates only |
 | page_size | Integer | No | Default page size for paginated endpoints |
 | base_url | String | No | Base URL for the API (defaults to production) |
 
@@ -37,7 +39,7 @@ client = ShipEngineRb::Client.new(
 | api_key | — | Required; no default |
 | retries | 1 | Retry once on 429 rate limit responses |
 | timeout | 60,000 | 60 seconds (value is in milliseconds) |
-| page_size | 50 | Items per page for paginated endpoints |
+| page_size | API default | An explicit list parameter overrides the request or client setting. |
 | base_url | `https://api.shipengine.com` | ShipEngine production API |
 
 ## Validation Rules
@@ -63,7 +65,7 @@ client.addresses.validate(params, config: { api_key: 'other_api_key' })
 client.shipments.list(config: { timeout: 120_000 })
 
 # Override multiple options
-client.addresses.validate(params, config: {
+client.labels.list(config: {
   api_key: 'baz',
   timeout: 222_000,
   retries: 2,
@@ -122,13 +124,7 @@ end
 
 When the API returns HTTP 429 (rate limit exceeded), the client automatically retries according to the configured `retries` value.
 
-### Retry Logic
-
-- **Default**: 1 retry (2 total attempts)
-- **Retry-After header**: If the API includes a `Retry-After` header (in seconds), the client waits that duration before retrying
-- **retryAfter in error body**: If the error body includes `retryAfter: 0`, retries happen immediately without delay
-- **Methods retried**: GET, POST, PUT, DELETE, PATCH, HEAD, OPTIONS
-- **When retries are exhausted**: `RateLimitError` is raised
+The default is one retry. An explicit 429 honors the `Retry-After` header. Exhausting the retry budget raises `RateLimitError`. Timeouts and dropped connections are retried only on GET, HEAD and OPTIONS. A timed-out POST might already have purchased a label or scheduled a pickup. Reconcile the result before sending another request.
 
 ### Examples
 

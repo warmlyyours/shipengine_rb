@@ -16,7 +16,7 @@ module ShipEngineRb
       # @return [Hash] Response body containing the list of service points.
       #
       # @example
-      #   client.service_points.list(carrier_code: "ups", country_code: "US", postal_code: "78756")
+      #   client.service_points.list({ carrier_code: "ups", country_code: "US", postal_code: "78756" })
       def list(params = {}, config: {})
         @internal_client.post('/v1/service_points/list', params, config)
       end

@@ -25,7 +25,7 @@ response = client.carrier_accounts.connect('fedex', {
   nickname: 'My FedEx',
   account_number: '1234567890'
 })
-puts response['carrier_id']
+puts response[:carrier_id]
 ```
 
 ### Response
@@ -84,8 +84,8 @@ Retrieves settings for a connected carrier account.
 
 ```ruby
 response = client.carrier_accounts.get_settings('fedex', 'se-fedex-1')
-puts response['nickname']
-puts response['is_primary_account']
+puts response[:nickname]
+puts response[:is_primary_account]
 ```
 
 ### Response

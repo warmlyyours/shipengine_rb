@@ -22,7 +22,7 @@ List package pickups with optional filtering via query parameters.
 ```ruby
 response = client.package_pickups.list
 # or with pagination:
-response = client.package_pickups.list(page: 1, page_size: 25)
+response = client.package_pickups.list({ page: 1, page_size: 25 })
 ```
 
 ### Response
@@ -66,16 +66,18 @@ Schedule a carrier pickup for packages. Provide carrier ID and label IDs to incl
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| carrier_id | String | Yes | The carrier ID |
+| contact_details | Hash | Yes | Name, phone and email for the pickup contact |
+| pickup_window | Hash | Yes | Requested start_at and end_at in ISO 8601 |
 | label_ids | Array<String> | Yes | Array of label IDs to include in the pickup |
 
 ### Example
 
 ```ruby
-response = client.package_pickups.schedule(
-  carrier_id: 'se-123',
-  label_ids: ['se-label-456']
-)
+response = client.package_pickups.schedule({
+  label_ids: ['se-label-456'],
+  contact_details: { name: 'Jane Doe', email: 'jane@example.com', phone: '512-555-0123' },
+  pickup_window: { start_at: start_time.iso8601, end_at: end_time.iso8601 }
+})
 ```
 
 ### Response

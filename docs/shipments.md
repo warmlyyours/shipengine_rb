@@ -20,7 +20,7 @@ Lists shipments with optional filtering via query parameters.
 ### Example
 
 ```ruby
-response = client.shipments.list(page: 1, page_size: 25, shipment_status: 'label_purchased')
+response = client.shipments.list({ page: 1, page_size: 25, shipment_status: 'label_purchased' })
 ```
 
 ### Response

@@ -20,7 +20,7 @@ Retrieves the current account settings.
 
 ```ruby
 response = client.account.get_settings
-puts response['account_id']
+puts response[:account_id]
 ```
 
 ### Response
@@ -31,32 +31,9 @@ puts response['account_id']
 }
 ```
 
-## update_settings
+## Legacy settings update
 
-Updates the account settings with the provided values.
-
-**Method:** `client.account.update_settings(params, config: {})`
-
-**API Endpoint:** `PUT /v1/account/settings`
-
-### Parameters
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| params | Hash | Yes | Account settings to update (e.g., default_label_layout, units) |
-| config | Hash | No | Per-request config overrides |
-
-### Example
-
-```ruby
-client.account.update_settings({ default_label_layout: '4x6' })
-```
-
-### Response
-
-```json
-{}
-```
+The [account reference](https://docs.shipstation.com/apis/shipengine/openapi/account) lists only GET for `/v1/account/settings`. The existing `update_settings` method sends an undocumented PUT. Verify support with ShipEngine before using it.
 
 ## list_images
 
@@ -76,7 +53,7 @@ Lists all images configured for the account (e.g., logo for labels).
 
 ```ruby
 response = client.account.list_images
-response['images'].each { |img| puts img['image_id'] }
+response[:images].each { |img| puts img[:image_id] }
 ```
 
 ### Response
@@ -110,7 +87,7 @@ Retrieves a single image by ID.
 
 ```ruby
 response = client.account.get_image('img-1')
-puts response['label_image_url']
+puts response[:label_image_url]
 ```
 
 ### Response
@@ -141,7 +118,7 @@ Creates a new image for use on labels (e.g., logo).
 
 ```ruby
 response = client.account.create_image({ label_image_url: 'https://example.com/logo.png' })
-puts response['image_id']
+puts response[:image_id]
 ```
 
 ### Response

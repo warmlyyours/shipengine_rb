@@ -40,7 +40,7 @@ module ShipEngineRb
       # @param config [Hash?]
       # @return [Hash]
       def list(params = {}, config: {})
-        @internal_client.get('/v1/labels', params, config)
+        list_page('/v1/labels', params, config)
       end
 
       def list_all(params = {}, config: {})

@@ -85,6 +85,18 @@ response = client.ltl.get_quote('ltl-1', params)
 
 ---
 
+## Create a bill of lading without booking
+
+Use `POST /v-beta/ltl/quotes/{quote_id}/bill_of_lading` for a carrier whose pickup is arranged separately. The response includes the document type, format and base64 image.
+
+```ruby
+require 'base64'
+document = client.ltl.create_bill_of_lading(quote_id, { carrier_instructions: 'Call ahead' })
+pdf = Base64.strict_decode64(document.fetch(:image))
+```
+
+To book a pickup from a quote and receive its BOL in one call, use `client.ltl.book_pickup(quote_id, pickup_options)`.
+
 ## schedule_pickup
 
 Schedule an LTL freight pickup. Provide quote ID and desired pickup date.
@@ -195,37 +207,9 @@ Returns HTTP 204 No Content with an empty body.
 
 ## track
 
-Track an LTL shipment. Provide tracking number and optionally carrier code.
-
-**Method:** `client.ltl.track(params = {}, config: {})`
-
-**API Endpoint:** `GET /v-beta/ltl/tracking`
-
-### Parameters
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| params | Hash | Yes | Tracking query params |
-| config | Hash | No | Per-request config overrides |
-
-### params structure
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| tracking_number | String | Yes | The tracking number (e.g. "LTL123") |
-| carrier_code | String | No | Carrier code for disambiguation |
-
-### Example
+Use the carrier SCAC and PRO number for `GET /v-beta/ltl/tracking`.
 
 ```ruby
-response = client.ltl.track({ tracking_number: 'LTL123' })
-```
-
-### Response
-
-```json
-{
-  "tracking_number": "LTL123",
-  "status": "in_transit"
-}
+response = client.ltl.track({ carrier_code: 'SAIA', pro_number: '12345678901' })
+puts response[:status_description]
 ```

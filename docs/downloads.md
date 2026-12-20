@@ -21,7 +21,7 @@ Downloads a file by subpath. The subpath is typically obtained from a label's `l
 
 ```ruby
 # Download a label file using the subpath from a label's label_download href
-file = client.downloads.download('labels/123/4')
+pdf = client.downloads.download('10/abc/label-123.pdf')
 ```
 
 ### Response

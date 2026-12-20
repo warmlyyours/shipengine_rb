@@ -2,7 +2,6 @@
 
 require 'faraday'
 require 'faraday/retry'
-require 'faraday/http'
 require 'json'
 require 'shipengine_rb/middleware/raise_http_exception'
 require 'shipengine_rb/utils/request_id'
@@ -40,7 +39,7 @@ module ShipEngineRb
 
     private
 
-    IDEMPOTENT_METHODS = %i[delete get head options put].freeze
+    SAFE_METHODS = %i[get head options].freeze
     # Config keys interpreted by `#request` itself, not forwarded as
     # Configuration overrides to `build_connection`.
     #   :idempotency_key — sent as the `Idempotency-Key` header.
@@ -50,7 +49,7 @@ module ShipEngineRb
     #                      query string even though the verb is POST
     #                      (ShipEngine /v1/tracking/start, /stop).
     REQUEST_KEYS = %i[idempotency_key query].freeze
-    private_constant :IDEMPOTENT_METHODS, :REQUEST_KEYS
+    private_constant :SAFE_METHODS, :REQUEST_KEYS
 
     def build_connection(config)
       Faraday.new(url: config.base_url) do |conn|
@@ -61,25 +60,27 @@ module ShipEngineRb
           'User-Agent' => Utils::UserAgent.new.to_s
         }
 
-        conn.options.timeout = config.timeout / 1000
-        conn.options.open_timeout = config.open_timeout / 1000
+        conn.options.timeout = config.timeout / 1000.0
+        conn.options.open_timeout = config.open_timeout / 1000.0
 
         conn.request(:json)
         conn.request(:retry, {
                        max: config.retries,
-                       retry_statuses: [429],
-                       methods: IDEMPOTENT_METHODS + [:post],
+                       # A lost response may hide a completed purchase or booking.
+                       methods: SAFE_METHODS,
+                       retry_if: ->(_env, error) { error.is_a?(Exceptions::RateLimitError) && error.response_status == 429 },
                        exceptions: [ShipEngineRb::Exceptions::RateLimitError, Faraday::TimeoutError, Faraday::ConnectionFailed],
                        retry_block: proc { |env:, **_kwargs|
                          env.request_headers['Retries'] = config.retries.to_s
                        }
                      })
 
+        # Responses unwind in reverse order. Handle HTTP failures before decoding JSON.
+        conn.response(:json, content_type: [/\bjson$/i, /\A\z/], parser_options: { symbolize_names: true })
         conn.use(ShipEngineRb::Middleware::RaiseHttpException)
-        conn.response(:json, content_type: //, parser_options: { symbolize_names: true })
         conn.response(:logger, config.logger, headers: false, bodies: false) if config.logger
 
-        conn.adapter :http
+        conn.adapter :net_http
       end
     end
 
@@ -88,14 +89,12 @@ module ShipEngineRb
       query           = config[:query]           if config.is_a?(Hash)
       config_overrides = config.is_a?(Hash) ? config.except(*REQUEST_KEYS) : config
 
-      conn = if config_overrides.nil? || config_overrides.empty?
-               @connection
-             else
-               build_connection(@configuration.merge(config_overrides))
-             end
+      effective = @configuration.merge(config_overrides)
+      conn = effective.equal?(@configuration) ? @connection : build_connection(effective)
 
       response = conn.send(method) do |req|
         req.headers['Idempotency-Key'] = idempotency_key if idempotency_key
+        req.headers['Accept'] = '*/*' if path.start_with?('/v1/downloads/')
 
         case method
         when :get, :delete
@@ -114,7 +113,7 @@ module ShipEngineRb
       response.body
     rescue Faraday::TimeoutError
       raise ShipEngineRb::Exceptions::TimeoutError.new(
-        message: "Read timed out after #{@configuration.timeout / 1000.0} seconds"
+        message: "Read timed out after #{effective.timeout / 1000.0} seconds"
       )
     rescue Faraday::ConnectionFailed => e
       raise ShipEngineRb::Exceptions::SystemError.new(

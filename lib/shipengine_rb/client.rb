@@ -23,7 +23,7 @@ module ShipEngineRb
   #   result = client.addresses.validate([{ name: "John", address_line1: "123 Main St", city_locality: "Austin", state_province: "TX", postal_code: "78701", country_code: "US" }])
   #
   #   # Auto-paginate labels
-  #   client.labels.list_each(label_status: "completed") { |label| puts label[:label_id] }
+  #   client.labels.list_each({ label_status: "completed" }) { |label| puts label[:label_id] }
   #
   # @see https://shipengine.github.io/shipengine-openapi/
   class Client
@@ -35,10 +35,10 @@ module ShipEngineRb
                 :warehouses, :webhooks
 
     # @param api_key [String] Your ShipEngine API key (required for authentication).
-    # @param retries [Integer, nil] Number of retries for failed requests (optional, default 1).
-    # @param timeout [Integer, nil] Total request timeout in milliseconds (optional, default 60000).
+    # @param retries [Integer, nil] Retries for read failures or an HTTP 429. Defaults to 1.
+    # @param timeout [Integer, nil] Read and write timeout in milliseconds (optional, default 60000).
     # @param open_timeout [Integer, nil] TCP connection timeout in milliseconds (optional, default 10000).
-    # @param page_size [Integer, nil] Default page size for paginated endpoints (optional, default 50).
+    # @param page_size [Integer, nil] Override the API page size on paginated lists.
     # @param base_url [String, nil] Base URL for the API (optional, defaults to ShipEngine production).
     # @param logger [Logger, nil] Optional logger for request/response logging (default nil = off).
     # @param rates_timeout [Integer, nil] Timeout in milliseconds used only for rate lookups (optional).

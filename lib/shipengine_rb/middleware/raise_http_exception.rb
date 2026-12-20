@@ -8,32 +8,25 @@ module ShipEngineRb
     class RaiseHttpException < Faraday::Middleware
       def on_complete(env)
         status = env[:status].to_i
-        case status
-        when 400, 401, 403, 404, 500, 502, 503, 504
-          parsed = parse_body(env[:body])
-          error = extract_first_error(parsed)
+        return unless (400..599).cover?(status)
 
-          err = Exceptions.create_error_instance(
-            type: error[:error_type],
-            message: error[:message] || "HTTP #{status}",
-            code: error[:error_code],
-            request_id: parsed.is_a?(Hash) ? (parsed[:request_id] || parsed['request_id']) : nil,
-            source: error[:error_source]
-          )
-          attach_http_context(err, env, parsed)
-          raise err
-        when 429
-          parsed = parse_body(env[:body])
-          error = extract_first_error(parsed)
+        parsed = parse_body(env[:body])
+        error = extract_first_error(parsed)
+        request_id = parsed[:request_id] || parsed['request_id'] if parsed.is_a?(Hash)
 
-          err = Exceptions::RateLimitError.new(
-            retries: env.request_headers['Retries'].to_i,
-            source: error[:error_source],
-            request_id: parsed.is_a?(Hash) ? (parsed[:request_id] || parsed['request_id']) : nil
-          )
-          attach_http_context(err, env, parsed)
-          raise err
-        end
+        err = if status == 429
+                Exceptions::RateLimitError.new(
+                  retries: env.request_headers['Retries'].to_i, source: error[:error_source], request_id:
+                )
+              else
+                Exceptions.create_error_instance(
+                  type: error[:error_type] || ('system' if status >= 500),
+                  message: error[:message] || "HTTP #{status}",
+                  code: error[:error_code], request_id:, source: error[:error_source]
+                )
+              end
+        attach_http_context(err, env, parsed)
+        raise err
       end
 
       private
@@ -50,8 +43,10 @@ module ShipEngineRb
       def extract_first_error(parsed)
         return {} unless parsed.is_a?(Hash)
 
-        errors = parsed[:errors] || parsed['errors'] || []
-        err = errors.first || {}
+        errors = parsed[:errors] || parsed['errors']
+        return {} unless errors.is_a?(Array) && errors.first.is_a?(Hash)
+
+        err = errors.first
         {
           error_type: err[:error_type] || err['error_type'],
           message: err[:message] || err['message'],

@@ -18,9 +18,9 @@ module ShipEngineRb
       # @return [Hash] Response body containing shipment list and pagination metadata.
       #
       # @example
-      #   client.shipments.list(page: 1, page_size: 25, shipment_status: "label_purchased")
+      #   client.shipments.list({ page: 1, page_size: 25, shipment_status: "label_purchased" })
       def list(params = {}, config: {})
-        @internal_client.get('/v1/shipments', params, config)
+        list_page('/v1/shipments', params, config)
       end
 
       def list_all(params = {}, config: {})
@@ -38,7 +38,7 @@ module ShipEngineRb
       # @return [Hash] Response body containing the created shipment.
       #
       # @example
-      #   client.shipments.create(service_code: "ups_ground", ship_to: {...}, packages: [...])
+      #   client.shipments.create({ shipments: [shipment] })
       def create(params, config: {})
         @internal_client.post('/v1/shipments', params, config)
       end
@@ -63,7 +63,7 @@ module ShipEngineRb
       # @return [Hash] Response body containing the updated shipment.
       #
       # @example
-      #   client.shipments.update("se-123", ship_to: { address_line1: "123 New St" })
+      #   client.shipments.update("se-123", { ship_to: { address_line1: "123 New St" } })
       def update(shipment_id, params, config: {})
         @internal_client.put("/v1/shipments/#{shipment_id}", params, config)
       end
@@ -125,7 +125,7 @@ module ShipEngineRb
       # @return [Hash] Response body containing parsed address components.
       #
       # @example
-      #   client.shipments.parse(text: "123 Main St, Austin TX 78701")
+      #   client.shipments.parse({ text: "123 Main St, Austin TX 78701" })
       def parse(params, config: {})
         @internal_client.put('/v1/shipments/recognize', params, config)
       end
@@ -162,7 +162,7 @@ module ShipEngineRb
       # @return [Hash] Response body confirming the tag updates.
       #
       # @example
-      #   client.shipments.update_tags(shipment_ids: ["se-123"], tags: [{ name: "priority" }])
+      #   client.shipments.update_tags({ shipment_ids: ["se-123"], tags: [{ name: "priority" }] })
       def update_tags(params, config: {})
         @internal_client.put('/v1/shipments/tags', params, config)
       end

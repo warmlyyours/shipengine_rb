@@ -1,6 +1,6 @@
 # ShipEngine Rb
 
-A comprehensive Ruby SDK for the [ShipEngine API](https://shipengine.com), including full parcel and LTL freight support.
+Ruby client for [ShipEngine (now ShipStation API)](https://docs.shipstation.com/apis/shipengine/openapi), covering parcel shipping and the direct-carrier LTL beta.
 
 Built on Faraday 2.x with automatic retries and rate-limit handling.
 
@@ -58,7 +58,7 @@ client.carriers        # Carrier listing, services, packages, options
 client.carrier_accounts # Connect/disconnect carrier accounts
 client.documents       # Combined label documents
 client.downloads       # File downloads
-client.insurance       # Shipsurance balance and funds
+client.insurance       # Deprecated Shipsurance operations
 client.labels          # Create, void, list, and manage labels
 client.ltl             # LTL freight quotes, pickups, tracking
 client.manifests       # Manifest creation and retrieval
@@ -74,7 +74,9 @@ client.warehouses      # Warehouse management
 client.webhooks        # Webhook management
 ```
 
-Every method returns a raw parsed JSON hash for maximum flexibility.
+JSON responses use symbol keys. Empty responses return nil and file downloads return bytes.
+
+The SDK retries reads after connection failures and timeouts. It retries writes only after an explicit HTTP 429. If a purchase loses its response, look up the label by `external_shipment_id` before buying again. Confirm an uncertain pickup with the carrier before rebooking. ShipEngine does not document a deduplication guarantee for `Idempotency-Key`.
 
 ## API Coverage
 
@@ -93,7 +95,7 @@ client.labels.create_from_shipment_details(params)
 client.labels.create_from_shipment_id(shipment_id, params)
 client.labels.create_return_label(label_id, params)
 client.labels.void(label_id)
-client.labels.list(page: 1, page_size: 25)
+client.labels.list({ page: 1, page_size: 25 })
 client.labels.get_by_id(label_id)
 client.labels.get_by_external_shipment_id(external_id)
 ```
@@ -101,7 +103,8 @@ client.labels.get_by_external_shipment_id(external_id)
 ### Carriers
 
 ```ruby
-client.carriers.list
+client.carriers.list({ page: 1, page_size: 25 })
+client.carriers.list_each({ include_extended_details: false }) { |carrier| puts carrier[:carrier_id] }
 client.carriers.get_by_id(carrier_id)
 client.carriers.disconnect(carrier_id)
 client.carriers.add_funds(carrier_id, { currency: 'usd', amount: 25.00 })
@@ -131,7 +134,7 @@ client.tracking.stop(carrier_code, tracking_number)
 ### Shipments
 
 ```ruby
-client.shipments.list(page: 1)
+client.shipments.list({ page: 1 })
 client.shipments.create(params)
 client.shipments.get_by_id(shipment_id)
 client.shipments.update(shipment_id, params)
@@ -153,7 +156,9 @@ client.ltl.get_quote(carrier_id, params)
 client.ltl.schedule_pickup(params)
 client.ltl.update_pickup(pickup_id, params)
 client.ltl.cancel_pickup(pickup_id)
-client.ltl.track(tracking_number: 'LTL123')
+client.ltl.book_pickup(quote_id, pickup_options)
+client.ltl.create_bill_of_lading(quote_id, { carrier_instructions: 'Call ahead' }) # BOL only
+client.ltl.track({ carrier_code: 'SAIA', pro_number: '12345678901' })
 ```
 
 ### Batches
@@ -193,11 +198,11 @@ client.warehouses.update_settings(warehouse_id, params)
 
 ### Additional Resources
 
-- **Account**: `client.account.get_settings`, `update_settings`, `list_images`, `get_image`, `create_image`, `update_image`, `delete_image`
+- **Account**: `client.account.get_settings`, `list_images`, `get_image`, `create_image`, `update_image`, `delete_image`
 - **Carrier Accounts**: `client.carrier_accounts.connect`, `disconnect`, `get_settings`, `update_settings`
 - **Documents**: `client.documents.create_combined_label_document`
 - **Downloads**: `client.downloads.download(subpath)`
-- **Insurance**: `client.insurance.get_balance`, `add_funds`, `connect`, `disconnect`
+- **Insurance (deprecated)**: `client.insurance.get_balance`, `add_funds`, `connect`, `disconnect`
 - **Manifests**: `client.manifests.list`, `create`, `get_by_id`, `get_request_by_id`
 - **Package Pickups**: `client.package_pickups.list`, `schedule`, `get_by_id`, `delete`
 - **Package Types**: `client.package_types.list`, `create`, `get_by_id`, `update`, `delete`
@@ -210,9 +215,9 @@ client.warehouses.update_settings(warehouse_id, params)
 ```ruby
 client = ShipEngineRb::Client.new(
   'YOUR_API_KEY',
-  retries: 2,           # Number of retries on 429 (default: 1)
+  retries: 2,           # Retries on read failures and HTTP 429 (default: 1)
   timeout: 30_000,      # Request timeout in milliseconds (default: 60000)
-  page_size: 25,        # Default page size (default: 50)
+  page_size: 25,        # Override the endpoint’s page size
   base_url: 'https://api.shipengine.com' # API base URL
 )
 ```
@@ -276,7 +281,7 @@ Detailed guides with code samples and full JSON response examples are available 
 | [Carrier Accounts](docs/carrier_accounts.md) | Connect and configure carrier accounts |
 | [Documents](docs/documents.md) | Combined label documents |
 | [Downloads](docs/downloads.md) | File downloads |
-| [Insurance](docs/insurance.md) | Shipsurance balance and funds |
+| [Insurance](docs/insurance.md) | Deprecated Shipsurance operations |
 | [Manifests](docs/manifests.md) | Carrier manifests |
 | [Package Pickups](docs/package_pickups.md) | Schedule and manage pickups |
 | [Package Types](docs/package_types.md) | Custom package types |

@@ -10,7 +10,7 @@ module ShipEngineRb
   #     include ShipEngineRb::Pagination
   #
   #     def list(params = {}, config: {})
-  #       @internal_client.get('/v1/labels', params, config)
+  #       list_page('/v1/labels', params, config)
   #     end
   #
   #     def list_all(params = {}, config: {})
@@ -54,6 +54,13 @@ module ShipEngineRb
     # @yield [Hash] Each item from the paginated results.
     def paginate_each(method_name, collection_key, params = {}, config: {}, &)
       paginate_all(method_name, collection_key, params, config:).each(&)
+    end
+
+    private
+
+    def list_page(path, params, config)
+      defaults = @internal_client.configuration.merge(config).list_defaults
+      @internal_client.get(path, defaults.merge(params), config)
     end
   end
 end

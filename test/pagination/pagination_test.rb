@@ -163,4 +163,27 @@ describe 'Pagination' do
       assert_equal 1, all_pickups.length
     end
   end
+
+  it 'pages through carriers with filters, preserving explicitly supplied limits' do
+    paged = ShipEngineRb::Client.new('test', page_size: 11)
+    [1, 2].each do |page|
+      stub_request(:get, "https://api.shipengine.com/v1/carriers?page=#{page}&page_size=11&include_extended_details=false")
+        .to_return(body: { carriers: [{ carrier_id: "se-#{page}" }], pages: 2 }.to_json)
+    end
+    assert_equal %w[se-1 se-2], paged.carriers.list_all({ include_extended_details: false }).map { |c| c[:carrier_id] }.to_a
+    stub_request(:get, 'https://api.shipengine.com/v1/carriers?page=1&page_size=3')
+      .to_return(body: '{"carriers":[{"carrier_id":"se-3"}]}')
+    ids = []
+    paged.carriers.list_each({ page_size: 3 }) { |c| ids << c[:carrier_id] }
+    assert_equal ['se-3'], ids
+  end
+
+  it 'respects client and per-request sizes for single pages' do
+    paged = ShipEngineRb::Client.new('test', page_size: 11)
+    [11, 7].each do |size|
+      stub_request(:get, "https://api.shipengine.com/v1/labels?page_size=#{size}").to_return(body: '{"labels":[]}')
+    end
+    assert_empty paged.labels.list(config: { page_size: 7 })[:labels]
+    assert_empty paged.labels.list[:labels]
+  end
 end

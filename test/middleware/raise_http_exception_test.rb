@@ -112,11 +112,11 @@ describe 'Middleware::RaiseHttpException' do
       assert_match(/HTTP 500/, err.message)
     end
 
-    it 'raises Faraday::ParsingError for malformed JSON body' do
+    it 'classifies a malformed error response by its HTTP status' do
       stub_request(:get, 'https://api.shipengine.com/v1/labels')
         .to_return(status: 500, body: 'not json at all')
 
-      assert_raises(Faraday::ParsingError) do
+      assert_raises(ShipEngineRb::Exceptions::SystemError) do
         client.labels.list
       end
     end

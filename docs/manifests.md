@@ -22,7 +22,7 @@ List manifests, optionally filtered and paginated.
 ```ruby
 response = client.manifests.list
 # or with pagination:
-response = client.manifests.list(page: 1, page_size: 25)
+response = client.manifests.list({ page: 1, page_size: 25 })
 ```
 
 ### Response
