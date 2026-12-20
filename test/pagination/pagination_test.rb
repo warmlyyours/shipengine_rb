@@ -10,6 +10,12 @@ describe 'Pagination' do
 
   client = ShipEngineRb::Client.new('TEST_ycvJAgX6tLB1Awm9WGJmD8mpZ8wXiQ20WhqFowCk32s')
 
+  it 'accepts nil filters and still applies the configured page size' do
+    stub_request(:get, 'https://api.shipengine.com/v1/labels?page_size=11')
+      .to_return(body: '{"labels":[]}')
+    assert_equal({ labels: [] }, client.labels.list(nil, config: { page_size: 11 }))
+  end
+
   describe 'list_all (lazy enumerator)' do
     it 'fetches all items across multiple pages' do
       stub_request(:get, 'https://api.shipengine.com/v1/labels?page=1')

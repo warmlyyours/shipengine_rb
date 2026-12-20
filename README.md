@@ -76,7 +76,9 @@ client.webhooks        # Webhook management
 
 JSON responses use symbol keys. Empty responses return nil and file downloads return bytes.
 
-The SDK retries reads after connection failures and timeouts. It retries writes only after an explicit HTTP 429. If a purchase loses its response, look up the label by `external_shipment_id` before buying again. Confirm an uncertain pickup with the carrier before rebooking. ShipEngine does not document a deduplication guarantee for `Idempotency-Key`.
+The SDK retries reads after connection failures and timeouts. It retries writes only after an explicit HTTP 429. ShipEngine does not document a deduplication guarantee for `Idempotency-Key`.
+
+If a label purchase loses its response, check whether it succeeded before buying again. If you know the shipment’s `external_shipment_id`, use `client.labels.get_by_external_shipment_id(external_id)`. Otherwise, check the shipment records or confirm the outcome with ShipEngine. For an uncertain pickup, confirm with the carrier that no pickup was scheduled, including for a later date, before rebooking.
 
 ## API Coverage
 

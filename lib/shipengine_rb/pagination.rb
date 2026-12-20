@@ -60,7 +60,7 @@ module ShipEngineRb
 
     def list_page(path, params, config)
       defaults = @internal_client.configuration.merge(config).list_defaults
-      @internal_client.get(path, defaults.merge(params), config)
+      @internal_client.get(path, defaults.merge(params || {}), config)
     end
   end
 end
