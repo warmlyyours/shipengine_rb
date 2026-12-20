@@ -12,6 +12,8 @@ jobs:
   ci:
     name: Build, Lint, and Test
     runs-on: ubuntu-latest
+    env:
+      BUNDLE_WITHOUT: development
     strategy:
       fail-fast: false
       matrix:

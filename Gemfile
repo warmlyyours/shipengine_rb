@@ -11,7 +11,6 @@ group :development do
   gem 'rubocop-shopify', require: false
   gem 'ruby-debug-ide', require: false
   gem 'solargraph', require: false
-  gem 'yard'
 end
 
 group :test do
@@ -30,6 +29,7 @@ end
 group :test, :development do
   gem 'rake'
   gem 'rubocop', require: false
+  gem 'yard'
 end
 
 gemspec
