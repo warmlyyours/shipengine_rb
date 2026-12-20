@@ -1,6 +1,6 @@
 # Insurance
 
-Manage Shipsurance insurance for your ShipEngine account. Get balance, add funds, and connect or disconnect Shipsurance.
+ShipEngine [deprecated all four Shipsurance operations](https://docs.shipstation.com/apis/shipengine/openapi/insurance). These examples document the legacy interface for existing integrations.
 
 ## get_balance
 
@@ -20,8 +20,8 @@ Retrieves the current Shipsurance insurance balance.
 
 ```ruby
 response = client.insurance.get_balance
-puts response['currency']
-puts response['amount']
+puts response[:currency]
+puts response[:amount]
 ```
 
 ### Response
@@ -52,7 +52,7 @@ Adds funds to your Shipsurance insurance balance.
 
 ```ruby
 response = client.insurance.add_funds({ currency: 'usd', amount: 50.00 })
-puts response['amount']
+puts response[:amount]
 ```
 
 ### Response

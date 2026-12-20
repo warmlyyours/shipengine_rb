@@ -27,7 +27,7 @@ module ShipEngineRb
       # @return [Hash] Response body containing the created warehouse.
       #
       # @example
-      #   client.warehouses.create(name: "Main Warehouse", address: {...})
+      #   client.warehouses.create({ name: "Main Warehouse", address: address })
       def create(params, config: {})
         @internal_client.post('/v1/warehouses', params, config)
       end
@@ -52,7 +52,7 @@ module ShipEngineRb
       # @return [Hash] Response body containing the updated warehouse.
       #
       # @example
-      #   client.warehouses.update("se-warehouse-123", name: "Updated Warehouse")
+      #   client.warehouses.update("se-warehouse-123", { name: "Updated Warehouse" })
       def update(warehouse_id, params, config: {})
         @internal_client.put("/v1/warehouses/#{warehouse_id}", params, config)
       end
@@ -77,7 +77,7 @@ module ShipEngineRb
       # @return [Hash] Response body containing the updated warehouse settings.
       #
       # @example
-      #   client.warehouses.update_settings("se-warehouse-123", default_carrier: "ups")
+      #   client.warehouses.update_settings("se-warehouse-123", { default_carrier: "ups" })
       def update_settings(warehouse_id, params, config: {})
         @internal_client.put("/v1/warehouses/#{warehouse_id}/settings", params, config)
       end

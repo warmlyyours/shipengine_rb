@@ -17,9 +17,9 @@ module ShipEngineRb
       # @param config [Hash] optional request configuration (e.g., idempotency_key)
       # @return [Hash] paginated list of batches with batch_id, status, and shipment counts
       # @example
-      #   batches = client.batches.list(page: 1, page_size: 25, status: "processing")
+      #   batches = client.batches.list({ page: 1, page_size: 25, status: "processing" })
       def list(params = {}, config: {})
-        @internal_client.get('/v1/batches', params, config)
+        list_page('/v1/batches', params, config)
       end
 
       def list_all(params = {}, config: {})

@@ -96,13 +96,23 @@ module ShipEngineRb
         @internal_client.post("#{LTL_BASE}/quotes/#{quote_id}/pickup", params, config)
       end
 
+      # Create a bill of lading without booking a pickup.
+      #
+      # @param quote_id [String] ID of the selected freight quote
+      # @param params [Hash] optional carrier instructions
+      # @param config [Hash] request configuration
+      # @return [Hash] document type, format and base64 image
+      def create_bill_of_lading(quote_id, params = {}, config: {})
+        @internal_client.post("#{LTL_BASE}/quotes/#{quote_id}/bill_of_lading", params, config)
+      end
+
       # Track an LTL shipment.
       #
-      # @param params [Hash] tracking query params (carrier_code, tracking_number, etc.)
+      # @param params [Hash] tracking query params (carrier_code (SCAC) and pro_number)
       # @param config [Hash] optional request configuration (e.g., idempotency_key)
       # @return [Hash] tracking info with status, events, and estimated delivery
       # @example
-      #   tracking = client.ltl.track({ carrier_code: "se_123", tracking_number: "1Z999..." })
+      #   tracking = client.ltl.track({ carrier_code: "SAIA", pro_number: "12345678901" })
       def track(params = {}, config: {})
         @internal_client.get("#{LTL_BASE}/tracking", params, config)
       end

@@ -26,8 +26,7 @@ module ShipEngineRb
       # @param params [Hash] account settings to update (e.g., default_label_format, units)
       # @param config [Hash] optional request configuration (e.g., idempotency_key)
       # @return [Hash] the updated account settings
-      # @example
-      #   settings = client.account.update_settings({ default_label_format: "pdf" })
+      # @note The public reference only lists GET for this path. Confirm support before writing.
       def update_settings(params, config: {})
         @internal_client.put('/v1/account/settings', params, config)
       end

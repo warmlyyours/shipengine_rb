@@ -23,8 +23,8 @@ Creates a combined document from multiple labels (e.g., for batch printing).
 response = client.documents.create_combined_label_document({
   label_ids: ['se-label-1', 'se-label-2']
 })
-puts response['form_id']
-puts response['pdf_url']
+puts response[:form_id]
+puts response[:pdf_url]
 ```
 
 ### Response

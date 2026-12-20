@@ -2,6 +2,7 @@
 
 module ShipEngineRb
   module Domain
+    # Legacy Shipsurance endpoints.
     class Insurance
       def initialize(internal_client)
         @internal_client = internal_client
@@ -9,6 +10,7 @@ module ShipEngineRb
 
       # @param config [Hash?]
       # @return [Hash]
+      # @deprecated ShipEngine deprecated this Shipsurance operation.
       def get_balance(config: {})
         @internal_client.get('/v1/insurance/shipsurance/balance', {}, config)
       end
@@ -16,6 +18,7 @@ module ShipEngineRb
       # @param params [Hash] - { currency:, amount: }
       # @param config [Hash?]
       # @return [Hash]
+      # @deprecated ShipEngine deprecated this Shipsurance operation.
       def add_funds(params, config: {})
         @internal_client.patch('/v1/insurance/shipsurance/add_funds', params, config)
       end
@@ -26,6 +29,7 @@ module ShipEngineRb
       # @return [Hash] connection result with status
       # @example
       #   result = client.insurance.connect
+      # @deprecated ShipEngine deprecated this Shipsurance operation.
       def connect(config: {})
         @internal_client.post('/v1/connections/insurance/shipsurance', {}, config)
       end
@@ -36,6 +40,7 @@ module ShipEngineRb
       # @return [Hash] empty response or confirmation of disconnection
       # @example
       #   client.insurance.disconnect
+      # @deprecated ShipEngine deprecated this Shipsurance operation.
       def disconnect(config: {})
         @internal_client.delete('/v1/connections/insurance/shipsurance', {}, config)
       end

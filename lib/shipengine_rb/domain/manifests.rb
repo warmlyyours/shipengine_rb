@@ -17,9 +17,9 @@ module ShipEngineRb
       # @param config [Hash] optional request configuration (e.g., idempotency_key)
       # @return [Hash] paginated list of manifests with manifest_id, carrier_id, and status
       # @example
-      #   manifests = client.manifests.list(page: 1, page_size: 25)
+      #   manifests = client.manifests.list({ page: 1, page_size: 25 })
       def list(params = {}, config: {})
-        @internal_client.get('/v1/manifests', params, config)
+        list_page('/v1/manifests', params, config)
       end
 
       def list_all(params = {}, config: {})

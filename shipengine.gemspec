@@ -7,7 +7,7 @@ Gem::Specification.new do |spec|
   spec.version       = ShipEngineRb::VERSION
   spec.authors       = ['WarmlyYours']
   spec.summary       = 'A comprehensive Ruby SDK for the ShipEngine API, including LTL freight support.'
-  spec.description   = 'Full-coverage Ruby client for the ShipEngine shipping API. ' \
+  spec.description   = 'Ruby client for the ShipEngine shipping API. ' \
                        'Covers parcel labels, rates, tracking, shipments, carriers, batches, ' \
                        'warehouses, webhooks, and LTL freight (quotes, pickups, tracking). ' \
                        'Built on Faraday 2.x with automatic retries and rate-limit handling.'
@@ -18,7 +18,6 @@ Gem::Specification.new do |spec|
   spec.required_ruby_version = '>= 3.4'
 
   spec.add_dependency('faraday', '~> 2.0')
-  spec.add_dependency('faraday-http', '~> 2.0')
   spec.add_dependency('faraday-retry', '~> 2.0')
 
   spec.metadata = {

@@ -27,7 +27,7 @@ module ShipEngineRb
       # @return [Hash] Response body containing the created package type.
       #
       # @example
-      #   client.package_types.create(name: "My Box", length: 10, width: 8, height: 6)
+      #   client.package_types.create({ name: "My Box", length: 10, width: 8, height: 6 })
       def create(params, config: {})
         @internal_client.post('/v1/packages', params, config)
       end
@@ -52,7 +52,7 @@ module ShipEngineRb
       # @return [Hash] Response body containing the updated package type.
       #
       # @example
-      #   client.package_types.update("se-pkg-123", name: "Updated Box", length: 12)
+      #   client.package_types.update("se-pkg-123", { name: "Updated Box", length: 12 })
       def update(package_id, params, config: {})
         @internal_client.put("/v1/packages/#{package_id}", params, config)
       end

@@ -27,7 +27,7 @@ module ShipEngineRb
       # @return [Hash] Response body containing the created webhook.
       #
       # @example
-      #   client.webhooks.create(url: "https://example.com/webhook", event: "track")
+      #   client.webhooks.create({ url: "https://example.com/webhook", event: "track" })
       def create(params, config: {})
         @internal_client.post('/v1/environment/webhooks', params, config)
       end
@@ -52,7 +52,7 @@ module ShipEngineRb
       # @return [Hash] Response body containing the updated webhook.
       #
       # @example
-      #   client.webhooks.update("se-webhook-123", url: "https://example.com/new-webhook")
+      #   client.webhooks.update("se-webhook-123", { url: "https://example.com/new-webhook" })
       def update(webhook_id, params, config: {})
         @internal_client.put("/v1/environment/webhooks/#{webhook_id}", params, config)
       end

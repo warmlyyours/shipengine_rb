@@ -4,9 +4,9 @@ Manage carrier accounts. List connected carriers, get carrier details, disconnec
 
 ## list
 
-List all carriers connected to the account.
+List one page of connected carriers. Use `list_all` for a lazy enumeration or `list_each` with a block to visit every page.
 
-**Method:** `client.carriers.list(config: {})`
+**Method:** `client.carriers.list(params = {}, config: {})`
 
 **API Endpoint:** `GET /v1/carriers`
 
@@ -19,7 +19,8 @@ List all carriers connected to the account.
 ### Example
 
 ```ruby
-response = client.carriers.list
+response = client.carriers.list({ page: 1, page_size: 25 })
+client.carriers.list_each({ include_extended_details: false }) { |carrier| puts carrier[:carrier_id] }
 ```
 
 ### Response

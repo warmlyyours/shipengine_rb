@@ -295,6 +295,9 @@ Estimates shipping rates with partial shipment details. Use this when you only h
 | from_country_code | String | Yes | Origin country code (e.g. US) |
 | to_postal_code | String | Yes | Destination postal/zip code |
 | to_country_code | String | Yes | Destination country code |
+| from_city_locality, from_state_province | String | Yes | Origin city and state or province |
+| to_city_locality, to_state_province | String | Yes | Destination city and state or province |
+| ship_date | String | Yes | ISO 8601 shipping date |
 | weight | Hash | Yes | Package weight with `value` and `unit` |
 
 ### Example
@@ -302,9 +305,10 @@ Estimates shipping rates with partial shipment details. Use this when you only h
 ```ruby
 response = client.rates.estimate({
   carrier_ids: ['se-123'],
-  from_postal_code: '78756',
+  from_postal_code: '78756', from_city_locality: 'Austin', from_state_province: 'TX',
   from_country_code: 'US',
-  to_postal_code: '90210',
+  to_postal_code: '90210', to_city_locality: 'Beverly Hills', to_state_province: 'CA',
+  ship_date: ship_date,
   to_country_code: 'US',
   weight: { value: 5, unit: 'ounce' }
 })

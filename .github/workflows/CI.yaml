@@ -12,6 +12,9 @@ jobs:
   ci:
     name: Build, Lint, and Test
     runs-on: ubuntu-latest
+    env:
+      BUNDLE_WITHOUT: development
+      BUNDLE_VERSION: system
     strategy:
       fail-fast: false
       matrix:
@@ -28,6 +31,7 @@ jobs:
         uses: ruby/setup-ruby@v1
         with:
           ruby-version: ${{ matrix.ruby-version }}
+          bundler: default
           bundler-cache: true
 
       - name: Lint

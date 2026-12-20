@@ -8,7 +8,7 @@ module ShipEngineRb
     # @example Basic usage
     #   client = ShipEngineRb::Client.new("YOUR_API_KEY")
     #   rates = client.rates.get_with_shipment_details(shipment_details)
-    #   estimate = client.rates.estimate({ ship_to: { postal_code: "78701", country_code: "US" } })
+    #   estimate = client.rates.estimate(estimate_details)
     #   rate = client.rates.get_by_id("se-123")
     #
     # @see https://shipengine.github.io/shipengine-openapi/
@@ -19,31 +19,23 @@ module ShipEngineRb
 
       # Gets shipping rates for a shipment with full details (carrier, service, addresses, packages).
       #
-      # @param shipment_details [Hash] Shipment details including carrier_ids, service_codes, ship_to, ship_from, packages.
+      # @param shipment_details [Hash] Rate options and shipment details.
       # @param config [Hash] Optional request configuration (e.g. idempotency_key).
       # @return [Hash] Response with rates array (rate_id, carrier, service, amount, delivery_days, etc.).
       # @example
-      #   rates = client.rates.get_with_shipment_details({
-      #     carrier_ids: ["se-123"],
-      #     service_codes: ["usps_priority_mail"],
-      #     ship_to: { postal_code: "78701", country_code: "US" },
-      #     ship_from: { postal_code: "10001", country_code: "US" },
-      #     packages: [{ weight: { value: 1, unit: "ounce" } }]
-      #   })
+      #   rates = client.rates.get_with_shipment_details({ rate_options: { carrier_ids: ["se-123"] }, shipment: shipment })
       # @see https://shipengine.github.io/shipengine-openapi/
       def get_with_shipment_details(shipment_details, config: {})
         @internal_client.post('/v1/rates', shipment_details, config)
       end
 
-      # Estimates shipping rates with partial shipment details (e.g. destination only).
+      # Estimates shipping rates with origin, destination, date and weight.
       #
-      # @param shipment_details [Hash] Partial shipment details (e.g. ship_to with postal_code and country_code).
+      # @param shipment_details [Hash] Origin and destination fields, ship_date and package weight.
       # @param config [Hash] Optional request configuration (e.g. idempotency_key).
       # @return [Hash] Response with rate estimates (carrier, service, amount, delivery_days).
       # @example
-      #   estimate = client.rates.estimate({
-      #     ship_to: { postal_code: "78701", country_code: "US" }
-      #   })
+      #   estimate = client.rates.estimate(estimate_details)
       # @see https://shipengine.github.io/shipengine-openapi/
       def estimate(shipment_details, config: {})
         @internal_client.post('/v1/rates/estimate', shipment_details, config)

@@ -11,9 +11,8 @@ module ShipEngineRb
       attr_reader :request_id, :source, :type, :code, :url
 
       # Populated by Middleware::RaiseHttpException after construction so
-      # consumers can inspect the raw HTTP transaction that triggered the
-      # error. `response_body` is the parsed JSON body (a Hash, since the
-      # `:json` response middleware runs before us); `response_status` is
+      # consumers can inspect the parsed response body (nil for non-JSON
+      # errors), status and request URL. `response_status` is
       # the integer HTTP status; `request_url` is the full request URL.
       # All default to nil for exceptions raised outside the middleware
       # path (validation helpers, invariant errors).

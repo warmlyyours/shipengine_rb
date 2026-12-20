@@ -58,10 +58,10 @@ describe 'LTL Freight' do
   end
 
   it 'tracks an LTL shipment' do
-    stub = stub_request(:get, 'https://api.shipengine.com/v-beta/ltl/tracking?tracking_number=LTL123')
-           .to_return(status: 200, body: { tracking_number: 'LTL123', status: 'in_transit' }.to_json)
-    response = client.ltl.track({ tracking_number: 'LTL123' })
-    assert_equal 'LTL123', response[:tracking_number]
+    stub = stub_request(:get, 'https://api.shipengine.com/v-beta/ltl/tracking?carrier_code=SAIA&pro_number=12345678901')
+           .to_return(status: 200, body: { carrier_code: 'SAIA', pro_number: '12345678901', status: 'in_transit' }.to_json)
+    response = client.ltl.track({ carrier_code: 'SAIA', pro_number: '12345678901' })
+    assert_equal '12345678901', response[:pro_number]
     assert_requested(stub, times: 1)
   end
 
@@ -105,6 +105,16 @@ describe 'LTL Freight' do
     assert_equal 'p-spot-1', response[:pickup_id]
     assert_equal '55667788', response[:confirmation_number]
     assert_equal 1, response[:documents].length
+    assert_requested(stub, times: 1)
+  end
+
+  it 'creates the bill of lading for a quote without scheduling pickup' do
+    params = { carrier_instructions: 'Call ahead' }
+    stub = stub_request(:post, 'https://api.shipengine.com/v-beta/ltl/quotes/q-1/bill_of_lading')
+           .with(body: params.to_json, headers: { 'Idempotency-Key' => 'bol-1' })
+           .to_return(body: '{"type":"bill_of_lading","format":"pdf","image":"JVBERi0="}')
+    response = client.ltl.create_bill_of_lading('q-1', params, config: { idempotency_key: 'bol-1' })
+    assert_equal 'JVBERi0=', response[:image]
     assert_requested(stub, times: 1)
   end
 end

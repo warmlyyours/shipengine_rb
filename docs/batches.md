@@ -21,8 +21,8 @@ Lists all batches, optionally filtered by status and paginated.
 
 ```ruby
 response = client.batches.list
-puts response['total']
-response['batches'].each { |b| puts b['batch_id'] }
+puts response[:total]
+response[:batches].each { |b| puts b[:batch_id] }
 ```
 
 ### Response
@@ -60,7 +60,7 @@ Creates a new batch with the specified shipments.
 
 ```ruby
 response = client.batches.create({ shipment_ids: ['se-12345'] })
-puts response['batch_id']
+puts response[:batch_id]
 ```
 
 ### Response
@@ -91,8 +91,8 @@ Retrieves a batch by its ShipEngine batch ID.
 
 ```ruby
 response = client.batches.get_by_id('se-batch-1')
-puts response['batch_id']
-puts response['status']
+puts response[:batch_id]
+puts response[:status]
 ```
 
 ### Response
@@ -178,8 +178,8 @@ Retrieves a batch by its external batch ID (your system's reference).
 
 ```ruby
 response = client.batches.get_by_external_id('ext-batch-1')
-puts response['batch_id']
-puts response['external_batch_id']
+puts response[:batch_id]
+puts response[:external_batch_id]
 ```
 
 ### Response
@@ -266,7 +266,7 @@ Retrieves errors for a batch (e.g., validation or processing failures).
 
 ```ruby
 response = client.batches.get_errors('se-batch-1')
-response['errors'].each { |e| puts e['error'] }
+response[:errors].each { |e| puts e[:error] }
 ```
 
 ### Response
